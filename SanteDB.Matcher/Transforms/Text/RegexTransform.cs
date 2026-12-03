@@ -1,7 +1,9 @@
 ﻿using SanteDB.Core.i18n;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -21,10 +23,14 @@ namespace SanteDB.Matcher.Transforms.Text
         /// <inhertidoc/>
         public object Apply(object input, params object[] parms)
         {
+            var re = new Regex(parms[0].ToString());
             if(input is string str)
             {
-                var re = new Regex(parms[0].ToString());
                 return re.Replace(str, parms[1].ToString());
+            }
+            else if (input is IEnumerable e)
+            {
+                return e.OfType<String>().Select(s => re.Replace(s, parms[1].ToString()));
             }
             else
             {

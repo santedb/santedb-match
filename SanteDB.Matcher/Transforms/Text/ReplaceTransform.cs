@@ -1,7 +1,9 @@
 ﻿using SanteDB.Core.i18n;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Text;
 
 namespace SanteDB.Matcher.Transforms.Text
@@ -20,11 +22,15 @@ namespace SanteDB.Matcher.Transforms.Text
         /// <inhertidoc/>
         public object Apply(object input, params object[] parms)
         {
-            if(input is String str)
+            var find = parms[0].ToString();
+            var replace = parms[1].ToString();
+            if (input is String str)
             {
-                var find = parms[0].ToString();
-                var replace = parms[1].ToString();
                 return str.Replace(find, replace);
+            }
+            else if (input is IEnumerable e)
+            {
+                return e.OfType<String>().Select(s => s.Replace(find, replace));
             }
             else
             {
