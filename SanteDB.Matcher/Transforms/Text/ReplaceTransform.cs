@@ -22,15 +22,26 @@ namespace SanteDB.Matcher.Transforms.Text
         /// <inhertidoc/>
         public object Apply(object input, params object[] parms)
         {
-            var find = parms[0].ToString();
+            var find = parms[0].ToString().Split(',');
             var replace = parms[1].ToString();
             if (input is String str)
             {
-                return str.Replace(find, replace);
+                foreach(var f in find)
+                {
+                    str = str.Replace(f, replace);
+                }
+                return str;
             }
             else if (input is IEnumerable e)
             {
-                return e.OfType<String>().Select(s => s.Replace(find, replace));
+                return e.OfType<String>().Select(s =>
+                {
+                    foreach (var f in find)
+                    {
+                        s = s.Replace(f, replace);
+                    }
+                    return s;
+                });
             }
             else
             {
